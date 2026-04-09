@@ -1,18 +1,8 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import PageHeader from '@/Components/PageHeader';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { useState } from 'react';
-
-const employees = [
-    { id: 'EMP-0001', name: 'Juan dela Cruz',   email: 'juan@company.com',  phone: '+63 912 345 6789', dept: 'Engineering',  position: 'Senior Developer',    type: 'Regular',       status: 'Active',   joined: 'Jan 15, 2022', avatar: 'JD', avatarColor: 'bg-indigo-100 text-indigo-700' },
-    { id: 'EMP-0002', name: 'Rosa Mendoza',      email: 'rosa@company.com',  phone: '+63 917 234 5678', dept: 'HR & Admin',   position: 'HR Specialist',       type: 'Regular',       status: 'Active',   joined: 'Mar 3, 2021',  avatar: 'RM', avatarColor: 'bg-pink-100 text-pink-700' },
-    { id: 'EMP-0003', name: 'Mark Villanueva',   email: 'mark@company.com',  phone: '+63 918 345 6789', dept: 'Finance',      position: 'Accountant',          type: 'Regular',       status: 'Active',   joined: 'Jun 1, 2023',  avatar: 'MV', avatarColor: 'bg-amber-100 text-amber-700' },
-    { id: 'EMP-0004', name: 'Ana Lim',           email: 'ana@company.com',   phone: '+63 919 456 7890', dept: 'Sales',        position: 'Sales Manager',       type: 'Regular',       status: 'On Leave', joined: 'Feb 20, 2020', avatar: 'AL', avatarColor: 'bg-emerald-100 text-emerald-700' },
-    { id: 'EMP-0005', name: 'Carlo Reyes',       email: 'carlo@company.com', phone: '+63 920 567 8901', dept: 'Operations',   position: 'Ops Coordinator',     type: 'Probationary',  status: 'Active',   joined: 'Sep 8, 2022',  avatar: 'CR', avatarColor: 'bg-blue-100 text-blue-700' },
-    { id: 'EMP-0006', name: 'Liza Torres',       email: 'liza@company.com',  phone: '+63 921 678 9012', dept: 'Engineering',  position: 'QA Engineer',         type: 'Regular',       status: 'Active',   joined: 'Nov 12, 2021', avatar: 'LT', avatarColor: 'bg-purple-100 text-purple-700' },
-    { id: 'EMP-0007', name: 'Paolo Cruz',        email: 'paolo@company.com', phone: '+63 922 789 0123', dept: 'Finance',      position: 'Financial Analyst',   type: 'Contractual',   status: 'Inactive', joined: 'Apr 5, 2019',  avatar: 'PC', avatarColor: 'bg-gray-100 text-gray-500' },
-    { id: 'EMP-0008', name: 'Maria Santos',      email: 'maria@company.com', phone: '+63 923 890 1234', dept: 'Sales',        position: 'Account Executive',   type: 'Probationary',  status: 'Active',   joined: 'Jul 22, 2023', avatar: 'MS', avatarColor: 'bg-rose-100 text-rose-700' },
-];
+import defaultEmployees from '@/data/employees';
 
 const statusBadge = {
     Active:   'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
@@ -39,12 +29,21 @@ export default function Index() {
     const [search, setSearch] = useState('');
     const [deptFilter, setDeptFilter] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
+    const [employees, setEmployees] = useState(defaultEmployees);
+    const [confirmDeactivate, setConfirmDeactivate] = useState(null);
 
     const filtered = employees.filter(e =>
         (!search || e.name.toLowerCase().includes(search.toLowerCase()) || e.email.toLowerCase().includes(search.toLowerCase()) || e.id.includes(search)) &&
         (!deptFilter || e.dept === deptFilter) &&
         (!statusFilter || e.status === statusFilter)
     );
+
+    const handleDeactivate = (emp) => {
+        setEmployees(prev =>
+            prev.map(e => e.id === emp.id ? { ...e, status: e.status === 'Inactive' ? 'Active' : 'Inactive' } : e)
+        );
+        setConfirmDeactivate(null);
+    };
 
     return (
         <AuthenticatedLayout header="Employees">
@@ -185,14 +184,30 @@ export default function Index() {
                                     {/* Actions */}
                                     <td className="px-4 py-4 text-right">
                                         <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            <button className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors" title="View">
+                                            <button
+                                                onClick={() => router.visit(route('employees.show', emp.id))}
+                                                className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                                                title="View"
+                                            >
                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                                             </button>
-                                            <button className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors" title="Edit">
+                                            <button
+                                                onClick={() => router.visit(route('employees.edit', emp.id))}
+                                                className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                                                title="Edit"
+                                            >
                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                             </button>
-                                            <button className="w-7 h-7 flex items-center justify-center rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-colors" title="Deactivate">
-                                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+                                            <button
+                                                onClick={() => setConfirmDeactivate(emp)}
+                                                className={`w-7 h-7 flex items-center justify-center rounded-lg transition-colors ${emp.status === 'Inactive' ? 'text-gray-400 hover:text-emerald-600 hover:bg-emerald-50' : 'text-gray-400 hover:text-red-500 hover:bg-red-50'}`}
+                                                title={emp.status === 'Inactive' ? 'Activate' : 'Deactivate'}
+                                            >
+                                                {emp.status === 'Inactive' ? (
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                                ) : (
+                                                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+                                                )}
                                             </button>
                                         </div>
                                     </td>
@@ -221,7 +236,7 @@ export default function Index() {
                         <select className="px-2 py-1 border border-gray-200 rounded-lg text-gray-600 bg-white text-xs focus:outline-none focus:ring-1 focus:ring-indigo-500">
                             <option>10</option><option>25</option><option>50</option>
                         </select>
-                        <span>of <strong className="text-gray-700">1,248</strong> employees</span>
+                        <span>of <strong className="text-gray-700">{employees.length}</strong> employees</span>
                     </div>
                     <div className="flex items-center gap-1">
                         <button className="w-7 h-7 rounded-lg hover:bg-gray-100 flex items-center justify-center text-gray-400 transition-colors">
@@ -238,6 +253,44 @@ export default function Index() {
                     </div>
                 </div>
             </div>
+
+            {/* Deactivate / Activate Confirmation Modal */}
+            {confirmDeactivate && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
+                    <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm mx-4">
+                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-4 ${confirmDeactivate.status === 'Inactive' ? 'bg-emerald-50' : 'bg-red-50'}`}>
+                            {confirmDeactivate.status === 'Inactive' ? (
+                                <svg className="w-6 h-6 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                            ) : (
+                                <svg className="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+                            )}
+                        </div>
+                        <h3 className="text-base font-bold text-gray-900 text-center mb-1">
+                            {confirmDeactivate.status === 'Inactive' ? 'Activate Employee?' : 'Deactivate Employee?'}
+                        </h3>
+                        <p className="text-sm text-gray-500 text-center mb-6">
+                            {confirmDeactivate.status === 'Inactive'
+                                ? <>Set <strong>{confirmDeactivate.name}</strong> back to Active?</>
+                                : <>Are you sure you want to deactivate <strong>{confirmDeactivate.name}</strong>?</>
+                            }
+                        </p>
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => setConfirmDeactivate(null)}
+                                className="flex-1 px-4 py-2.5 text-sm font-semibold text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={() => handleDeactivate(confirmDeactivate)}
+                                className={`flex-1 px-4 py-2.5 text-sm font-semibold text-white rounded-xl transition-colors ${confirmDeactivate.status === 'Inactive' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-red-500 hover:bg-red-600'}`}
+                            >
+                                {confirmDeactivate.status === 'Inactive' ? 'Yes, Activate' : 'Yes, Deactivate'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </AuthenticatedLayout>
     );
 }
