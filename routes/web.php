@@ -18,12 +18,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Employees
     Route::prefix('employees')->name('employees.')->group(function () {
-        Route::get('/',            fn() => Inertia::render('Employees/Index'))->name('index');
+        Route::get('/',            [EmployeeController::class, 'index'])->name('index');
         Route::get('/create',      fn() => Inertia::render('Employees/Create'))->name('create');
         Route::post('/',           [EmployeeController::class, 'store'])->name('store');
         Route::get('/departments', fn() => Inertia::render('Employees/Departments'))->name('departments');
-        Route::get('/{id}',        fn($id) => Inertia::render('Employees/Show', ['employeeId' => $id]))->name('show');
-        Route::get('/{id}/edit',   fn($id) => Inertia::render('Employees/Edit', ['employeeId' => $id]))->name('edit');
+        Route::get('/{id}',        [EmployeeController::class, 'show'])->name('show');
+        Route::get('/{id}/edit',   [EmployeeController::class, 'edit'])->name('edit');
     });
 
     // Attendance

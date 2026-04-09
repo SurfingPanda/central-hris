@@ -1,7 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import PageHeader from '@/Components/PageHeader';
 import { Head, Link, router } from '@inertiajs/react';
-import defaultEmployees from '@/data/employees';
 
 const statusBadge = {
     Active:     'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
@@ -31,9 +30,7 @@ const InfoRow = ({ label, value }) => (
     </div>
 );
 
-export default function Show({ employeeId }) {
-    const emp = defaultEmployees.find(e => e.id === employeeId);
-
+export default function Show({ employee: emp }) {
     if (!emp) {
         return (
             <AuthenticatedLayout header="Employees">

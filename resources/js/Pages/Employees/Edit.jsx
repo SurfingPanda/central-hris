@@ -2,7 +2,6 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import PageHeader from '@/Components/PageHeader';
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
-import defaultEmployees from '@/data/employees';
 
 const Field = ({ label, required, hint, children }) => (
     <div>
@@ -50,19 +49,17 @@ const SectionHeader = ({ icon, title, subtitle, color = 'indigo' }) => {
     );
 };
 
-export default function Edit({ employeeId }) {
-    const emp = defaultEmployees.find(e => e.id === employeeId);
-
+export default function Edit({ employee: emp }) {
     const [form, setForm] = useState({
-        name:     emp?.name     ?? '',
-        email:    emp?.email    ?? '',
-        phone:    emp?.phone    ?? '',
-        dept:     emp?.dept     ?? '',
-        position: emp?.position ?? '',
-        type:     emp?.type     ?? '',
-        status:   emp?.status   ?? 'Active',
-        joined:   emp?.joined   ?? '',
-        id:       emp?.id       ?? '',
+        name:     emp ? (emp.first_name + ' ' + emp.last_name) : '',
+        email:    emp?.email            ?? '',
+        phone:    emp?.phone            ?? '',
+        dept:     emp?.department       ?? '',
+        position: emp?.position         ?? '',
+        type:     emp?.employment_type  ?? '',
+        status:   emp?.status           ?? 'Active',
+        joined:   emp?.date_hired       ?? '',
+        id:       emp?.employee_id      ?? '',
     });
 
     const set = (key) => (e) => setForm(prev => ({ ...prev, [key]: e.target.value }));
@@ -83,12 +80,12 @@ export default function Edit({ employeeId }) {
 
     return (
         <AuthenticatedLayout header="Edit Employee">
-            <Head title={`Edit — ${emp.name}`} />
+            <Head title={`Edit — ${`${emp.first_name} ${emp.last_name}`}`} />
             <PageHeader
-                title={`Edit — ${emp.name}`}
+                title={`Edit — ${`${emp.first_name} ${emp.last_name}`}`}
                 breadcrumbs={[
                     { label: 'Employees', href: route('employees.index') },
-                    { label: emp.name, href: route('employees.show', emp.id) },
+                    { label: `${emp.first_name} ${emp.last_name}`, href: route('employees.show', emp.employee_id) },
                     { label: 'Edit' },
                 ]}
             />
@@ -223,7 +220,7 @@ export default function Edit({ employeeId }) {
                         <p className="text-xs text-gray-400"><span className="text-red-400">*</span> Required fields</p>
                         <div className="flex items-center gap-3">
                             <Link
-                                href={route('employees.show', emp.id)}
+                                href={route('employees.show', emp.employee_id)}
                                 className="px-5 py-2.5 text-sm font-semibold text-gray-600 border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
                             >
                                 Cancel
@@ -244,11 +241,11 @@ export default function Edit({ employeeId }) {
                     <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-5">
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Profile</p>
                         <div className="flex flex-col items-center">
-                            <div className={`w-20 h-20 rounded-2xl ${emp.avatarColor} text-2xl font-bold flex items-center justify-center mb-3`}>
-                                {emp.avatar}
+                            <div className="w-20 h-20 rounded-2xl bg-indigo-100 text-indigo-700 text-2xl font-bold flex items-center justify-center mb-3">
+                                {emp.first_name?.[0]}{emp.last_name?.[0]}
                             </div>
-                            <p className="text-sm font-bold text-gray-900 dark:text-gray-100">{emp.name}</p>
-                            <p className="text-xs text-gray-500 mt-0.5">{emp.id}</p>
+                            <p className="text-sm font-bold text-gray-900 dark:text-gray-100">{emp.first_name} {emp.last_name}</p>
+                            <p className="text-xs text-gray-500 mt-0.5">{emp.employee_id}</p>
                         </div>
                     </div>
 
