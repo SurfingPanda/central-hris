@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php --version)",
+      "Bash(composer --version)",
+      "Bash(npm --version)",
+      "Read(//c/xampp/htdocs/**)",
+      "Bash(composer create-project:*)",
+      "Bash(cp -r /c/xampp/htdocs/central_tmp/. /c/xampp/htdocs/central/)",
+      "Bash(rm -rf /c/xampp/htdocs/central_tmp)",
+      "Bash(composer require:*)",
+      "Bash(php artisan:*)",
+      "Bash(npm run:*)"
+    ]
+  }
+}
