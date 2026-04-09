@@ -10,7 +10,8 @@
       "Bash(rm -rf /c/xampp/htdocs/central_tmp)",
       "Bash(composer require:*)",
       "Bash(php artisan:*)",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "Bash(php -r ':*)"
     ]
   }
 }

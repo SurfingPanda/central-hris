@@ -6,7 +6,7 @@ import defaultEmployees from '@/data/employees';
 
 const Field = ({ label, required, hint, children }) => (
     <div>
-        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
             {label} {required && <span className="text-red-400 normal-case tracking-normal">*</span>}
         </label>
         {children}
@@ -17,14 +17,14 @@ const Field = ({ label, required, hint, children }) => (
 const Input = (props) => (
     <input
         {...props}
-        className="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white placeholder-gray-300 text-gray-800 transition"
+        className="w-full px-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 placeholder-gray-300 dark:placeholder-gray-500 text-gray-800 dark:text-gray-100 transition"
     />
 );
 
 const Select = ({ children, ...props }) => (
     <select
         {...props}
-        className="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-700 transition appearance-none"
+        className="w-full px-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 transition appearance-none"
     >
         {children}
     </select>
@@ -43,7 +43,7 @@ const SectionHeader = ({ icon, title, subtitle, color = 'indigo' }) => {
                 {icon}
             </div>
             <div>
-                <h2 className="text-sm font-bold text-gray-900">{title}</h2>
+                <h2 className="text-sm font-bold text-gray-900 dark:text-gray-100">{title}</h2>
                 {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
             </div>
         </div>
@@ -98,7 +98,7 @@ export default function Edit({ employeeId }) {
                 <div className="flex-1 min-w-0 space-y-5">
 
                     {/* Personal Information */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6">
                         <SectionHeader
                             color="indigo"
                             title="Personal Information"
@@ -139,7 +139,7 @@ export default function Edit({ employeeId }) {
                     </div>
 
                     {/* Employment Details */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6">
                         <SectionHeader
                             color="emerald"
                             title="Employment Details"
@@ -199,7 +199,7 @@ export default function Edit({ employeeId }) {
                     </div>
 
                     {/* Government IDs */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6">
                         <SectionHeader
                             color="amber"
                             title="Government IDs"
@@ -241,20 +241,20 @@ export default function Edit({ employeeId }) {
                 {/* Right Sidebar */}
                 <div className="w-64 flex-shrink-0 space-y-4 sticky top-6">
                     {/* Avatar Preview */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-5">
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Profile</p>
                         <div className="flex flex-col items-center">
                             <div className={`w-20 h-20 rounded-2xl ${emp.avatarColor} text-2xl font-bold flex items-center justify-center mb-3`}>
                                 {emp.avatar}
                             </div>
-                            <p className="text-sm font-bold text-gray-900">{emp.name}</p>
+                            <p className="text-sm font-bold text-gray-900 dark:text-gray-100">{emp.name}</p>
                             <p className="text-xs text-gray-500 mt-0.5">{emp.id}</p>
                         </div>
                     </div>
 
                     {/* Status */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Employment Status</p>
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-5">
+                        <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3">Employment Status</p>
                         <div className="space-y-2">
                             {['Active', 'On Leave', 'Inactive'].map(s => (
                                 <label key={s} className="flex items-center gap-2.5 cursor-pointer group">
@@ -266,7 +266,7 @@ export default function Edit({ employeeId }) {
                                         onChange={set('status')}
                                         className="accent-indigo-600"
                                     />
-                                    <span className="text-sm text-gray-700 group-hover:text-indigo-600 transition-colors">{s}</span>
+                                    <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-indigo-600 transition-colors">{s}</span>
                                 </label>
                             ))}
                         </div>

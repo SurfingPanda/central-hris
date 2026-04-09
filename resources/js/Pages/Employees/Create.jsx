@@ -1,29 +1,30 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import PageHeader from '@/Components/PageHeader';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
-const Field = ({ label, required, hint, children }) => (
+const Field = ({ label, required, hint, error, children }) => (
     <div>
-        <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">
+        <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-1.5">
             {label} {required && <span className="text-red-400 normal-case tracking-normal">*</span>}
         </label>
         {children}
         {hint && <p className="mt-1 text-xs text-gray-400">{hint}</p>}
+        {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
     </div>
 );
 
 const Input = (props) => (
     <input
         {...props}
-        className="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white placeholder-gray-300 text-gray-800 transition"
+        className="w-full px-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 placeholder-gray-300 dark:placeholder-gray-500 text-gray-800 dark:text-gray-100 transition"
     />
 );
 
 const Select = ({ children, ...props }) => (
     <select
         {...props}
-        className="w-full px-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-gray-700 transition appearance-none"
+        className="w-full px-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 transition appearance-none"
     >
         {children}
     </select>
@@ -51,7 +52,20 @@ const SectionHeader = ({ icon, title, subtitle, color = 'indigo' }) => {
 
 export default function Create() {
     const [photoPreview, setPhotoPreview] = useState(null);
-    const [initials] = useState('?');
+
+    const { data, setData, post, processing, errors, reset } = useForm({
+        first_name: '', last_name: '', email: '', phone: '',
+        date_of_birth: '', gender: '', address: '', emergency_contact: '',
+        employee_id: '', date_hired: '', department: '', position: '',
+        employment_type: '', salary: '', manager: '', work_location: 'On-site',
+        status: 'Active',
+        sss_number: '', philhealth_number: '', pagibig_number: '', tin: '',
+    });
+
+    const submit = (e) => {
+        e.preventDefault();
+        post(route('employees.store'));
+    };
 
     return (
         <AuthenticatedLayout header="Add Employee">
@@ -64,12 +78,12 @@ export default function Create() {
                 ]}
             />
 
-            <div className="flex gap-6 items-start">
+            <form onSubmit={submit} className="flex gap-6 items-start">
                 {/* ── Main Form ── */}
                 <div className="flex-1 min-w-0 space-y-5">
 
                     {/* Personal Information */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6">
                         <SectionHeader
                             color="indigo"
                             title="Personal Information"
@@ -81,34 +95,34 @@ export default function Create() {
                             }
                         />
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            <Field label="First Name" required>
-                                <Input type="text" placeholder="e.g. Juan" />
+                            <Field label="First Name" required error={errors.first_name}>
+                                <Input type="text" placeholder="e.g. Juan" value={data.first_name} onChange={e => setData('first_name', e.target.value)} />
                             </Field>
-                            <Field label="Last Name" required>
-                                <Input type="text" placeholder="e.g. dela Cruz" />
+                            <Field label="Last Name" required error={errors.last_name}>
+                                <Input type="text" placeholder="e.g. dela Cruz" value={data.last_name} onChange={e => setData('last_name', e.target.value)} />
                             </Field>
-                            <Field label="Email Address" required>
+                            <Field label="Email Address" required error={errors.email}>
                                 <div className="relative">
                                     <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                     </svg>
-                                    <input type="email" placeholder="juan@company.com" className="w-full pl-9 pr-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white placeholder-gray-300 text-gray-800 transition" />
+                                    <input type="email" placeholder="juan@company.com" value={data.email} onChange={e => setData('email', e.target.value)} className="w-full pl-9 pr-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 placeholder-gray-300 dark:placeholder-gray-500 text-gray-800 dark:text-gray-100 transition" />
                                 </div>
                             </Field>
-                            <Field label="Phone Number">
+                            <Field label="Phone Number" error={errors.phone}>
                                 <div className="relative">
                                     <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                                     </svg>
-                                    <input type="tel" placeholder="+63 9XX XXX XXXX" className="w-full pl-9 pr-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white placeholder-gray-300 text-gray-800 transition" />
+                                    <input type="tel" placeholder="+63 9XX XXX XXXX" value={data.phone} onChange={e => setData('phone', e.target.value)} className="w-full pl-9 pr-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 placeholder-gray-300 dark:placeholder-gray-500 text-gray-800 dark:text-gray-100 transition" />
                                 </div>
                             </Field>
-                            <Field label="Date of Birth">
-                                <Input type="date" />
+                            <Field label="Date of Birth" error={errors.date_of_birth}>
+                                <Input type="date" value={data.date_of_birth} onChange={e => setData('date_of_birth', e.target.value)} />
                             </Field>
-                            <Field label="Gender">
+                            <Field label="Gender" error={errors.gender}>
                                 <div className="relative">
-                                    <Select>
+                                    <Select value={data.gender} onChange={e => setData('gender', e.target.value)}>
                                         <option value="">Select gender</option>
                                         <option>Male</option>
                                         <option>Female</option>
@@ -119,17 +133,17 @@ export default function Create() {
                                     </svg>
                                 </div>
                             </Field>
-                            <Field label="Home Address">
-                                <Input type="text" placeholder="Street, City, Province" />
+                            <Field label="Home Address" error={errors.address}>
+                                <Input type="text" placeholder="Street, City, Province" value={data.address} onChange={e => setData('address', e.target.value)} />
                             </Field>
-                            <Field label="Emergency Contact" hint="Name and phone number">
-                                <Input type="text" placeholder="e.g. Maria Cruz — 09171234567" />
+                            <Field label="Emergency Contact" hint="Name and phone number" error={errors.emergency_contact}>
+                                <Input type="text" placeholder="e.g. Maria Cruz — 09171234567" value={data.emergency_contact} onChange={e => setData('emergency_contact', e.target.value)} />
                             </Field>
                         </div>
                     </div>
 
                     {/* Employment Details */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6">
                         <SectionHeader
                             color="emerald"
                             title="Employment Details"
@@ -141,15 +155,15 @@ export default function Create() {
                             }
                         />
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            <Field label="Employee ID" required hint="Auto-generated if left blank">
-                                <Input type="text" placeholder="e.g. EMP-1249" />
+                            <Field label="Employee ID" hint="Auto-generated if left blank" error={errors.employee_id}>
+                                <Input type="text" placeholder="e.g. EMP-1249" value={data.employee_id} onChange={e => setData('employee_id', e.target.value)} />
                             </Field>
-                            <Field label="Date Hired" required>
-                                <Input type="date" />
+                            <Field label="Date Hired" required error={errors.date_hired}>
+                                <Input type="date" value={data.date_hired} onChange={e => setData('date_hired', e.target.value)} />
                             </Field>
-                            <Field label="Department" required>
+                            <Field label="Department" required error={errors.department}>
                                 <div className="relative">
-                                    <Select>
+                                    <Select value={data.department} onChange={e => setData('department', e.target.value)}>
                                         <option value="">Select department</option>
                                         <option>Engineering</option>
                                         <option>Finance</option>
@@ -162,12 +176,12 @@ export default function Create() {
                                     </svg>
                                 </div>
                             </Field>
-                            <Field label="Position / Job Title" required>
-                                <Input type="text" placeholder="e.g. Software Engineer" />
+                            <Field label="Position / Job Title" required error={errors.position}>
+                                <Input type="text" placeholder="e.g. Software Engineer" value={data.position} onChange={e => setData('position', e.target.value)} />
                             </Field>
-                            <Field label="Employment Type" required>
+                            <Field label="Employment Type" required error={errors.employment_type}>
                                 <div className="relative">
-                                    <Select>
+                                    <Select value={data.employment_type} onChange={e => setData('employment_type', e.target.value)}>
                                         <option value="">Select type</option>
                                         <option>Regular</option>
                                         <option>Probationary</option>
@@ -179,23 +193,23 @@ export default function Create() {
                                     </svg>
                                 </div>
                             </Field>
-                            <Field label="Monthly Salary" required>
+                            <Field label="Monthly Salary" error={errors.salary}>
                                 <div className="relative">
                                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-gray-400 font-medium">₱</span>
-                                    <input type="number" placeholder="35,000" className="w-full pl-7 pr-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white placeholder-gray-300 text-gray-800 transition" />
+                                    <input type="number" placeholder="35,000" value={data.salary} onChange={e => setData('salary', e.target.value)} className="w-full pl-7 pr-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 placeholder-gray-300 dark:placeholder-gray-500 text-gray-800 dark:text-gray-100 transition" />
                                 </div>
                             </Field>
-                            <Field label="Direct Manager">
+                            <Field label="Direct Manager" error={errors.manager}>
                                 <div className="relative">
                                     <svg className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                     </svg>
-                                    <input type="text" placeholder="Search manager name…" className="w-full pl-9 pr-3.5 py-2.5 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white placeholder-gray-300 text-gray-800 transition" />
+                                    <input type="text" placeholder="Search manager name…" value={data.manager} onChange={e => setData('manager', e.target.value)} className="w-full pl-9 pr-3.5 py-2.5 text-sm border border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent bg-white dark:bg-gray-700 placeholder-gray-300 dark:placeholder-gray-500 text-gray-800 dark:text-gray-100 transition" />
                                 </div>
                             </Field>
                             <Field label="Work Location">
                                 <div className="relative">
-                                    <Select>
+                                    <Select value={data.work_location} onChange={e => setData('work_location', e.target.value)}>
                                         <option>On-site</option>
                                         <option>Remote</option>
                                         <option>Hybrid</option>
@@ -209,7 +223,7 @@ export default function Create() {
                     </div>
 
                     {/* Government IDs */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-6">
                         <SectionHeader
                             color="amber"
                             title="Government IDs"
@@ -221,17 +235,17 @@ export default function Create() {
                             }
                         />
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                            <Field label="SSS Number">
-                                <Input type="text" placeholder="XX-XXXXXXX-X" />
+                            <Field label="SSS Number" error={errors.sss_number}>
+                                <Input type="text" placeholder="XX-XXXXXXX-X" value={data.sss_number} onChange={e => setData('sss_number', e.target.value)} />
                             </Field>
-                            <Field label="PhilHealth Number">
-                                <Input type="text" placeholder="XXXX-XXXXXXX-X" />
+                            <Field label="PhilHealth Number" error={errors.philhealth_number}>
+                                <Input type="text" placeholder="XXXX-XXXXXXX-X" value={data.philhealth_number} onChange={e => setData('philhealth_number', e.target.value)} />
                             </Field>
-                            <Field label="Pag-IBIG (HDMF) Number">
-                                <Input type="text" placeholder="XXXX-XXXX-XXXX" />
+                            <Field label="Pag-IBIG (HDMF) Number" error={errors.pagibig_number}>
+                                <Input type="text" placeholder="XXXX-XXXX-XXXX" value={data.pagibig_number} onChange={e => setData('pagibig_number', e.target.value)} />
                             </Field>
-                            <Field label="TIN">
-                                <Input type="text" placeholder="XXX-XXX-XXX-XXX" />
+                            <Field label="TIN" error={errors.tin}>
+                                <Input type="text" placeholder="XXX-XXX-XXX-XXX" value={data.tin} onChange={e => setData('tin', e.target.value)} />
                             </Field>
                         </div>
                     </div>
@@ -246,11 +260,27 @@ export default function Create() {
                             >
                                 Cancel
                             </Link>
-                            <button className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors shadow-sm">
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                </svg>
-                                Save Employee
+                            <button
+                                type="submit"
+                                disabled={processing}
+                                className="inline-flex items-center gap-2 px-6 py-2.5 text-sm font-semibold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 disabled:opacity-70 disabled:cursor-not-allowed transition-colors shadow-sm"
+                            >
+                                {processing ? (
+                                    <>
+                                        <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                                        </svg>
+                                        Saving…
+                                    </>
+                                ) : (
+                                    <>
+                                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                        </svg>
+                                        Save Employee
+                                    </>
+                                )}
                             </button>
                         </div>
                     </div>
@@ -259,7 +289,7 @@ export default function Create() {
                 {/* ── Right Sidebar ── */}
                 <div className="w-64 flex-shrink-0 space-y-4 sticky top-6">
                     {/* Photo Upload */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-5">
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Profile Photo</p>
                         <div className="flex flex-col items-center">
                             <div className="w-24 h-24 rounded-2xl bg-indigo-100 flex items-center justify-center mb-4 overflow-hidden border-2 border-dashed border-indigo-200">
@@ -291,7 +321,7 @@ export default function Create() {
                     </div>
 
                     {/* Status */}
-                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm p-5">
                         <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-3">Employment Status</p>
                         <div className="space-y-2">
                             {['Active', 'On Probation', 'On Leave', 'Inactive'].map(status => (
@@ -299,17 +329,19 @@ export default function Create() {
                                     <input
                                         type="radio"
                                         name="status"
-                                        defaultChecked={status === 'Active'}
+                                        value={status}
+                                        checked={data.status === status}
+                                        onChange={() => setData('status', status)}
                                         className="accent-indigo-600"
                                     />
-                                    <span className="text-sm text-gray-700 group-hover:text-indigo-600 transition-colors">{status}</span>
+                                    <span className="text-sm text-gray-700 dark:text-gray-300 group-hover:text-indigo-600 transition-colors">{status}</span>
                                 </label>
                             ))}
                         </div>
                     </div>
 
                     {/* Tips */}
-                    <div className="bg-indigo-50 rounded-2xl border border-indigo-100 p-4">
+                    <div className="bg-indigo-50 dark:bg-indigo-900/30 rounded-2xl border border-indigo-100 dark:border-indigo-800 p-4">
                         <div className="flex items-center gap-2 mb-2">
                             <svg className="w-4 h-4 text-indigo-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -323,7 +355,7 @@ export default function Create() {
                         </ul>
                     </div>
                 </div>
-            </div>
+            </form>
         </AuthenticatedLayout>
     );
 }

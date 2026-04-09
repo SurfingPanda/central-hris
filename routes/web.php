@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\EmployeeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -19,6 +20,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('employees')->name('employees.')->group(function () {
         Route::get('/',            fn() => Inertia::render('Employees/Index'))->name('index');
         Route::get('/create',      fn() => Inertia::render('Employees/Create'))->name('create');
+        Route::post('/',           [EmployeeController::class, 'store'])->name('store');
         Route::get('/departments', fn() => Inertia::render('Employees/Departments'))->name('departments');
         Route::get('/{id}',        fn($id) => Inertia::render('Employees/Show', ['employeeId' => $id]))->name('show');
         Route::get('/{id}/edit',   fn($id) => Inertia::render('Employees/Edit', ['employeeId' => $id]))->name('edit');
